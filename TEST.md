@@ -131,3 +131,8 @@ Deployed the **published** template (`railway deploy -t mautic-7`) into an empty
 - PASS: Brevo bridge end to end, without a real key: `MAILER_DSN=brevo+api://placeholder-invalid-key@<echo host>` (Symfony bridges accept a custom host instead of `default`), where `<echo host>` was a temporary request-logging service in the same project. A password-reset email (routed to the `email` queue by Mautic's messenger config) arrived as `POST /v3/smtp/email` with header `api-key`, Brevo JSON body (sender, to, subject, text + HTML with the `https://` reset link) and user agent `Symfony HttpClient`. The echo reply has no `messageId`, so the bridge treated it as a failure and messenger retried once (second identical request), then the queue table was empty again.
 - Note: worker stdout only shows consumer start/stop; send errors go to Mautic's file log (`var/logs`), not Railway logs.
 - PENDING: delivery through Brevo with the user's real API key (the user will add the key later), and a segment email sent by cron + worker to a real inbox. Not run here; the test project was deleted right after the checks above to avoid cost.
+
+## 2026-12-18: fresh-user test (from the template, empty project; template currently unpublished)
+
+- All 4 services SUCCESS. Web installed Mautic in ~10 s ("Install complete", admin created); cron and worker waited
+  for the install, then ran. `/s/login` 200. Redeploy of the web service: login 200, no reinstall. Test project deleted. PASS
